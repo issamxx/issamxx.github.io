@@ -1,1 +1,507 @@
-<!-- init -->
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Embro Space — Android App Showcase | ISSAM — WEB &amp; MOBILE</title>
+  <meta name="description" content="Explore Embro Space: a native Android mobile app built with Kotlin &amp; Jetpack Compose connected to a Laravel 12 REST API, featuring a Before/After embroidery comparison slider, 2,800+ designs catalog, PayPal &amp; WhatsApp checkout, and custom digitizing uploads.">
+  <link rel="icon" type="image/png" href="../../assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07050f;
+      --surface: rgba(24, 17, 38, 0.78);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --purple: #7c3aed;
+      --cyan: #38bdf8;
+      --blue: #0284c7;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --max: 1220px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden;
+    }
+    html[dir="rtl"] body { font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(ellipse 58% 45% at 15% 12%, rgba(124, 58, 237, 0.22), transparent 65%),
+        radial-gradient(ellipse 52% 40% at 85% 14%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(ellipse 55% 42% at 50% 90%, rgba(2, 132, 199, 0.14), transparent 65%),
+        var(--bg);
+    }
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.2;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: rgba(7, 5, 15, 0.84); border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max); margin: 0 auto; padding: 13px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(56,189,248,0.6); }
+    .brand-name { font-weight: 900; font-size: 15.5px; letter-spacing: 1.6px; display: block; line-height: 1.1; }
+    .brand-sub { font-size: 10px; color: var(--cyan); font-weight: 800; letter-spacing: 1.1px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lang-switch {
+      display: inline-flex; background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border); border-radius: 99px; padding: 3px;
+    }
+    .lang-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .lang-btn.active { background: linear-gradient(135deg, var(--purple), var(--blue)); color: #fff; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 13px; font-weight: 800; font-size: 14px;
+      text-decoration: none; cursor: pointer; border: none; transition: all 0.22s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #10b981); color: #022c22;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(16, 185, 129, 0.45); }
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #fff;
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.26);
+    }
+    .btn-cyan:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(56, 189, 248, 0.42); }
+    .btn-outline {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(148,163,184,0.28); color: #f8fafc;
+    }
+    .btn-outline:hover { border-color: var(--cyan); background: rgba(255,255,255,0.09); }
+    .btn-sm { padding: 8px 15px; font-size: 12.5px; border-radius: 10px; }
+
+    /* Interactive Hero Showcase */
+    .showcase { padding: 54px 0 64px; }
+    .showcase-grid {
+      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 48px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 800;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc; margin-bottom: 18px;
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    h1 {
+      font-size: clamp(32px, 4.2vw, 52px); font-weight: 900; line-height: 1.12; margin-bottom: 16px;
+    }
+    .grad-text {
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 48%, #c4b5fd 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .lead { color: #cbd5e1; font-size: 16.5px; margin-bottom: 24px; max-width: 560px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+    .chip {
+      padding: 6px 13px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      background: rgba(24, 17, 38, 0.88); border: 1px solid var(--border); color: #e2e8f0;
+    }
+
+    /* Screen Selector Pills */
+    .screen-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 26px; }
+    .s-tab {
+      text-align: start; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+      background: rgba(24, 17, 38, 0.72); border: 1px solid var(--border); color: #cbd5e1;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .s-tab:hover { border-color: rgba(56,189,248,0.45); color: #fff; }
+    .s-tab.active {
+      background: linear-gradient(135deg, rgba(124,58,237,0.22), rgba(56,189,248,0.18));
+      border-color: rgba(56,189,248,0.72); color: #fff;
+      box-shadow: 0 8px 24px rgba(56,189,248,0.18);
+    }
+    .s-tab strong { display: block; font-size: 13.5px; font-weight: 800; }
+    .s-tab span { font-size: 11.8px; color: var(--muted); }
+    .s-tab.active span { color: #e2e8f0; }
+
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Interactive Phone Frame */
+    .phone-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .phone-shell {
+      position: relative; width: min(340px, 86vw); padding: 12px; border-radius: 42px;
+      background: linear-gradient(145deg, #1e1633, #06040c);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 32px 85px rgba(0, 0, 0, 0.78), 0 0 60px rgba(124, 58, 237, 0.24);
+    }
+    .phone-notch {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      width: 78px; height: 14px; border-radius: 99px; background: #06040c; z-index: 4;
+    }
+    .phone-screen {
+      border-radius: 31px; overflow: hidden; background: #121212; aspect-ratio: 412 / 915;
+    }
+    .phone-screen img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.22s ease; }
+    .phone-controls { display: flex; align-items: center; gap: 12px; }
+    .ctrl-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface); color: #fff; font-size: 16px; cursor: pointer; font-weight: 800;
+    }
+    .ctrl-btn:hover { border-color: var(--cyan); }
+    .screen-counter { font-size: 13px; font-weight: 700; color: #cbd5e1; min-width: 120px; text-align: center; }
+
+    /* Feature Strip */
+    .features-sec { padding: 36px 0 68px; }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 38px; }
+    .sec-tag { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; color: var(--cyan); text-transform: uppercase; display: inline-block; margin-bottom: 8px; }
+    .sec-head h2 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 900; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); font-size: 15.5px; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .g-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px; transition: 0.25s; cursor: pointer;
+    }
+    .g-card:hover { border-color: var(--border-glow); transform: translateY(-5px); }
+    .g-frame {
+      background: #0b0814; border-radius: 20px; padding: 12px; border: 1px solid rgba(148,163,184,0.18);
+      display: flex; justify-content: center;
+    }
+    .g-frame img { width: 100%; max-width: 230px; border-radius: 16px; display: block; box-shadow: 0 14px 35px rgba(0,0,0,0.55); }
+    .g-card h3 { font-size: 16px; font-weight: 800; }
+    .g-card p { font-size: 13px; color: var(--muted); }
+
+    /* Bottom CTA */
+    .bottom-cta {
+      margin: 40px 0 36px; padding: 40px 32px; border-radius: 26px; text-align: center;
+      background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(56,189,248,0.16), rgba(15,23,42,0.92));
+      border: 1px solid var(--border-glow);
+    }
+    .bottom-cta h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 900; margin-bottom: 10px; }
+    .bottom-cta p { color: #cbd5e1; max-width: 640px; margin: 0 auto 24px; font-size: 15.5px; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+    /* Lightbox */
+    .modal {
+      position: fixed; inset: 0; z-index: 100; background: rgba(7,5,15,0.92); backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      max-width: 440px; width: 100%; background: #141022; border: 1px solid var(--border-glow);
+      border-radius: 24px; overflow: hidden;
+    }
+    .modal-top { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .modal-close { background: rgba(255,255,255,0.08); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+    .modal-body { padding: 18px; display: flex; justify-content: center; background: #07050f; max-height: 78vh; overflow: auto; }
+    .modal-body img { max-height: 70vh; width: auto; max-width: 100%; border-radius: 18px; }
+
+    @media (max-width: 960px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+      .phone-stage { order: -1; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav-inner { padding: 10px 14px; }
+      .screen-tabs, .gallery-grid { grid-template-columns: 1fr; }
+      .cta-row .btn { width: 100%; }
+      .showcase { padding: 30px 0 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="../../index.html" class="brand">
+        <img src="../../assets/logo.png" alt="ISSAM Web &amp; Mobile">
+        <div>
+          <span class="brand-name">ISSAM</span>
+          <span class="brand-sub">WEB &amp; MOBILE</span>
+        </div>
+      </a>
+      <div class="nav-right">
+        <div class="lang-switch">
+          <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="btn-fr" onclick="setLang('fr')">FR</button>
+          <button class="lang-btn" id="btn-ar" onclick="setLang('ar')">العربية</button>
+        </div>
+        <a href="../../index.html" class="btn btn-outline btn-sm" data-i18n="back_home">← Portfolio</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="showcase">
+    <div class="container">
+      <div class="showcase-grid">
+        <div>
+          <div class="eyebrow"><span class="pulse-dot"></span> <span data-i18n="badge">REAL SHIPPED MOBILE APP • KOTLIN &amp; JETPACK COMPOSE</span></div>
+          <h1><span class="grad-text" data-i18n="title">Embro Space — Digital Embroidery Store Mobile App</span></h1>
+          <p class="lead" data-i18n="lead">Full native Android companion app connected to a Laravel 12 REST API — featuring an interactive Before/After embroidery comparison slider, 2,800+ designs catalog, PayPal &amp; WhatsApp checkout, and custom digitizing image uploads.</p>
+
+          <div class="chips">
+            <span class="chip">Kotlin &amp; Jetpack Compose</span>
+            <span class="chip">Material 3</span>
+            <span class="chip">Laravel 12 REST API</span>
+            <span class="chip">PayPal &amp; WhatsApp</span>
+            <span class="chip">Before / After Slider</span>
+            <span class="chip">Dark &amp; Light Mode</span>
+          </div>
+
+          <div class="screen-tabs" id="screenTabs"></div>
+
+          <div class="cta-row">
+            <a id="waCtaTop" href="https://wa.me/212706502285" target="_blank" class="btn btn-primary" data-i18n="cta_main">Request a Custom Mobile App on WhatsApp</a>
+            <a href="../embrospace/index.html" class="btn btn-cyan" data-i18n="btn_web">Open Web Store Demo ↗</a>
+            <a href="#all-screens" class="btn btn-outline" data-i18n="cta_gallery">View All 5 Screens ↓</a>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="phone-shell">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <img id="activePhoneImg" src="../../assets/embrospace_app/01_home_dark.png" alt="Embro Space Android App Screen">
+            </div>
+          </div>
+          <div class="phone-controls">
+            <button class="ctrl-btn" onclick="stepScreen(-1)" aria-label="Previous">‹</button>
+            <span class="screen-counter" id="screenCounter">1 / 5</span>
+            <button class="ctrl-btn" onclick="stepScreen(1)" aria-label="Next">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-sec" id="all-screens">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag" data-i18n="gal_tag">COMPLETE APP WALKTHROUGH</span>
+        <h2 data-i18n="gal_title">Every Screen Built for Speed &amp; Conversion</h2>
+        <p data-i18n="gal_sub">Tap any screen to inspect full resolution. We build custom Android &amp; iPhone e-commerce apps like this connected directly to your store and WhatsApp.</p>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+
+      <div class="bottom-cta">
+        <h2 data-i18n="bcta_title">Want an E-Commerce App &amp; Website Like Embro Space?</h2>
+        <p data-i18n="bcta_desc">Send your idea on WhatsApp and receive a free tailored visual concept + delivery timeline in Arabic, English, or French.</p>
+        <a id="waCtaBottom" href="https://wa.me/212706502285" target="_blank" class="btn btn-primary" data-i18n="bcta_btn">Get Your Free App Concept on WhatsApp →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <strong>ISSAM — WEB &amp; MOBILE</strong> · <span data-i18n="footer">Websites (HTTPS), E-Commerce Stores &amp; Custom Mobile Apps (Android &amp; iOS)</span>
+    </div>
+  </footer>
+
+  <div class="modal" id="imgModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong id="modalCaption">Screen</strong>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalImg" src="" alt="Embro Space Full Screen">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WA_PHONE = "212706502285";
+    let currentLang = "en";
+    let currentIdx = 0;
+
+    const SCREENS = [
+      {
+        img: "../../assets/embrospace_app/01_home_dark.png",
+        title: { en: "Home & Before/After Slider", fr: "Accueil & Comparateur", ar: "الرئيسية ومقارنة التطريز" },
+        short: { en: "Interactive stitch slider & 3 collections", fr: "Comparateur Avant/Après & 3 collections", ar: "مقارنة تفاعلية قبل/بعد و3 مجموعات" },
+        desc: {
+          en: "High-contrast dark interface with interactive Before/After embroidery stitch slider, 3 main collections, and trending designs.",
+          fr: "Interface sombre élégante avec comparateur interactif Avant/Après de broderie, 3 collections principales et nouveautés.",
+          ar: "واجهة داكنة أنيقة تضم أداة مقارنة تفاعلية قبل/بعد للتطريز، 3 مجموعات رئيسية وأحدث التصاميم."
+        }
+      },
+      {
+        img: "../../assets/embrospace_app/02_shop_grid.png",
+        title: { en: "Shop Catalog & Filters", fr: "Catalogue & Filtres Live", ar: "المتجر والفلترة الفورية" },
+        short: { en: "Instant search, price & category pills", fr: "Recherche rapide, prix & catégories", ar: "بحث فوري، فلترة السعر والتصنيفات" },
+        desc: {
+          en: "Browse 2,800+ embroidery files with instant search, max-price filter chips, category tabs, and quick add-to-cart actions.",
+          fr: "Parcourez plus de 2 800 motifs avec recherche instantanée, filtre de prix maximum, catégories et ajout au panier en 1 clic.",
+          ar: "تصفّح أكثر من 2800 تصميم مع بحث فوري، فلترة حسب السعر الأقصى والتصنيفات وإضافة سريعة للسلة."
+        }
+      },
+      {
+        img: "../../assets/embrospace_app/03_product_detail.png",
+        title: { en: "Design Detail & Specs", fr: "Fiche Produit & Aperçu", ar: "تفاصيل التصميم والمواصفات" },
+        short: { en: "Stitch specs, wishlist & Buy Now", fr: "Format machine, favoris & Achat Rapide", ar: "الصيغ المدعومة، المفضلة والشراء السريع" },
+        desc: {
+          en: "Full design preview showing supported embroidery machine formats, favorites toggle, price breakdown, and instant Buy Now CTA.",
+          fr: "Aperçu détaillé indiquant les formats machines compatibles, bouton favoris, tarif clair et commande immédiate.",
+          ar: "معاينة كاملة للتصميم مع الصيغ المتوافقة لماكينات التطريز، قائمة المفضلة وزر الشراء المباشر."
+        }
+      },
+      {
+        img: "../../assets/embrospace_app/04_cart_checkout.png",
+        title: { en: "PayPal & WhatsApp Checkout", fr: "Checkout PayPal & WhatsApp", ar: "الدفع عبر PayPal وواتساب" },
+        short: { en: "Thumbnails summary, +/- qty & instant order", fr: "Récapitulatif visuel, +/- quantité & envoi", ar: "ملخص بالصور، تعديل الكمية وتأكيد فوري" },
+        desc: {
+          en: "Order summary with product thumbnails, live +/- quantity steppers, manual PayPal verification notice, and 1-tap WhatsApp order fallback.",
+          fr: "Récapitulatif avec miniatures, modification des quantités (+/-), vérification PayPal manuelle et commande directe sur WhatsApp.",
+          ar: "ملخص الطلب مع صور المنتجات المصغرة، أزرار تعديل الكمية، خيار الدفع بـ PayPal وإرسال الطلب مباشرة عبر واتساب."
+        }
+      },
+      {
+        img: "../../assets/embrospace_app/05_custom_design.png",
+        title: { en: "Custom Digitizing Upload", fr: "Demande Sur Mesure & Galerie", ar: "طلب تصميم خاص ورفع الصور" },
+        short: { en: "Client portfolio & reference upload", fr: "Réalisations clients & envoi d'image", ar: "معرض أعمال الزبناء ورفع صورة المرجع" },
+        desc: {
+          en: "Real embroidered client gallery showcase with gallery image picker to submit custom embroidery digitizing requests directly to the store.",
+          fr: "Galerie de broderies réelles avec sélecteur d'image pour envoyer votre demande de numérisation personnalisée.",
+          ar: "معرض لنتائج التطريز الحقيقية مع إمكانية رفع صورة من الهاتف لطلب تصميم تطريز خاص."
+        }
+      }
+    ];
+
+    const I18N = {
+      en: {
+        back_home: "← Portfolio",
+        badge: "REAL SHIPPED MOBILE APP • KOTLIN & JETPACK COMPOSE",
+        title: "Embro Space — Digital Embroidery Store Mobile App",
+        lead: "Full native Android companion app connected to a Laravel 12 REST API — featuring an interactive Before/After embroidery comparison slider, 2,800+ designs catalog, PayPal & WhatsApp checkout, and custom digitizing image uploads.",
+        cta_main: "Request a Custom Mobile App on WhatsApp",
+        btn_web: "Open Web Store Demo ↗",
+        cta_gallery: "View All 5 Screens ↓",
+        gal_tag: "COMPLETE APP WALKTHROUGH",
+        gal_title: "Every Screen Built for Speed & Conversion",
+        gal_sub: "Tap any screen to inspect full resolution. We build custom Android & iPhone e-commerce apps like this connected directly to your store and WhatsApp.",
+        bcta_title: "Want an E-Commerce App & Website Like Embro Space?",
+        bcta_desc: "Send your idea on WhatsApp and receive a free tailored visual concept + delivery timeline in Arabic, English, or French.",
+        bcta_btn: "Get Your Free App Concept on WhatsApp →",
+        footer: "Websites (HTTPS), E-Commerce Stores & Custom Mobile Apps (Android & iOS)"
+      },
+      fr: {
+        back_home: "← Portfolio",
+        badge: "APPLICATION MOBILE RÉELLE • KOTLIN & JETPACK COMPOSE",
+        title: "Embro Space — Application Mobile E-Commerce Broderie",
+        lead: "Application Android native complète connectée à l'API REST Laravel 12 — comparateur interactif Avant/Après, catalogue de +2 800 motifs, paiement PayPal & WhatsApp et demandes sur mesure avec envoi d'image.",
+        cta_main: "Demander une App Mobile sur WhatsApp",
+        btn_web: "Voir le Site Web ↗",
+        cta_gallery: "Voir les 5 Écrans ↓",
+        gal_tag: "EXPLORATION COMPLÈTE",
+        gal_title: "Chaque Écran Pensé pour la Fluidité & la Conversion",
+        gal_sub: "Cliquez sur n'importe quel écran pour l'agrandir. Nous développons des applications e-commerce Android & iPhone sur mesure connectées à votre site et WhatsApp.",
+        bcta_title: "Besoin d'une Application & Site E-Commerce comme Embro Space ?",
+        bcta_desc: "Présentez votre idée sur WhatsApp et recevez gratuitement un premier concept visuel personnalisé pour votre marque.",
+        bcta_btn: "Demander Mon Concept d'App sur WhatsApp →",
+        footer: "Sites Web (HTTPS), Boutiques E-Commerce & Applications Mobiles (Android & iOS)"
+      },
+      ar: {
+        back_home: "← البورتفوليو",
+        badge: "تطبيق موبايل حقيقي • KOTLIN & JETPACK COMPOSE",
+        title: "Embro Space — تطبيق متجر التطريز الرقمي",
+        lead: "تطبيق أندرويد أصلي متكامل مرتبط بـ API ديال Laravel 12 — يضم مقارنة تفاعلية قبل/بعد، متجر بأكثر من 2800 تصميم، الدفع عبر PayPal أو واتساب، وطلبات التصميم الخاص برفع الصور.",
+        cta_main: "اطلب تطبيقاً مخصّصاً لشركتك عبر واتساب",
+        btn_web: "عرض الموقع الإلكتروني ↗",
+        cta_gallery: "مشاهدة جميع الشاشات (5) ↓",
+        gal_tag: "جولة كاملة داخل التطبيق",
+        gal_title: "كل شاشة مصمّمة بعناية للسرعة ورفع المبيعات",
+        gal_sub: "اضغط على أي شاشة لمشاهدتها بدقة كاملة. نطوّر تطبيقات متاجر إلكترونية لـ Android و iPhone مربوطة مباشرة بموقعك وواتساب.",
+        bcta_title: "هل تريد متجراً إلكترونياً وتطبيقاً بنفس الاحترافية؟",
+        bcta_desc: "أرسل لنا فكرة مشروعك عبر واتساب واحصل على تصور أولي مجاني مخصّص باسم شركتك ولغاتك.",
+        bcta_btn: "اطلب تصور تطبيقك المجاني عبر واتساب ←",
+        footer: "مواقع إلكترونية (HTTPS)، متاجر إلكترونية وتطبيقات جوال (Android & iOS)"
+      }
+    };
+
+    function waUrl(msg) { return `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(msg)}`; }
+
+    function selectScreen(idx) {
+      currentIdx = (idx + SCREENS.length) % SCREENS.length;
+      const s = SCREENS[currentIdx];
+      const img = document.getElementById("activePhoneImg");
+      img.style.opacity = "0.25";
+      setTimeout(() => {
+        img.src = s.img;
+        img.alt = s.title[currentLang];
+        img.style.opacity = "1";
+      }, 110);
+      document.getElementById("screenCounter").textContent = `${currentIdx + 1} / ${SCREENS.length}`;
+      document.querySelectorAll(".s-tab").forEach((el, i) => el.classList.toggle("active", i === currentIdx));
+    }
+
+    function stepScreen(delta) { selectScreen(currentIdx + delta); }
+
+    function renderUI() {
+      document.getElementById("screenTabs").innerHTML = SCREENS.map((s, i) => `
+        <button class="s-tab ${i === currentIdx ? 'active' : ''}" onclick="selectScreen(${i})">
+          <strong>0${i + 1} · ${s.title[currentLang]}</strong>
+          <span>${s.short[currentLang]}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("galleryGrid").innerHTML = SCREENS.map((s, i) => `
+        <div class="g-card" onclick="openModal(${i})">
+          <div class="g-frame">
+            <img src="${s.img}" alt="${s.title[currentLang]}" loading="lazy">
+          </div>
+          <h3>${s.title[currentLang]}</h3>
+          <p>${s.desc[currentLang]}</p>
+        </div>
+      `).join("");
+    }
+
+    function openModal(idx) {
+      const s = SCREENS[idx];
+      document.getElementById("modalCaption").textContent = s.title[currentLang];
+      document.getElementById("modalImg").src = s.img;
+      document.getElementById("imgModal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("imgModal").classList.remove("open"); }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      ["en","fr","ar"].forEach(l => document.getElementById("btn-" + l).classList.toggle("active", l === lang));
+      const t = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (t[k]) el.textContent = t[k];
+      });
+      const msg = lang === "ar"
+        ? "السلام عليكم عصام، شاهدت تطبيق Embro Space وأرغب في تطوير تطبيق جوال (Android & iPhone) لمشروعي."
+        : lang === "fr"
+          ? "Bonjour Issam, j'ai vu l'application Embro Space et je souhaite développer une application mobile (Android & iPhone) pour mon projet."
+          : "Hello Issam, I saw the Embro Space mobile app showcase and would like to build a custom Android & iPhone app for my business.";
+      document.getElementById("waCtaTop").href = waUrl(msg);
+      document.getElementById("waCtaBottom").href = waUrl(msg);
+      renderUI();
+    }
+
+    const urlLang = new URLSearchParams(window.location.search).get("lang");
+    setLang(["en","fr","ar"].includes(urlLang) ? urlLang : "en");
+  </script>
+</body>
+</html>
