@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>نموذج تطبيق إدارة القاعات الرياضية | ISSAM Web &amp; Mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090C;
+    --surface: #12151C;
+    --card: #191D27;
+    --card-2: #222735;
+    --border: rgba(255,255,255,0.085);
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --lime: #A3E635;
+    --emerald: #22C55E;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --blue: #38BDF8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: radial-gradient(circle at top, #171C28 0%, #06070A 62%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 12px 98px;
+  }
+  body.ltr { font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif; }
+
+  /* Top Controls */
+  .top-controls {
+    width: 100%; max-width: 450px;
+    display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px;
+  }
+  .brand-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 14px; font-size: 11.5px;
+  }
+  .brand-strip strong { color: var(--lime); }
+  .top-btns { display: flex; gap: 6px; }
+  .chip-btn {
+    background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 99px; padding: 4px 10px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: 0.15s;
+  }
+  .chip-btn:hover { border-color: var(--lime); color: var(--lime); }
+
+  .role-switcher {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--surface); padding: 5px; border-radius: 16px; border: 1px solid var(--border);
+  }
+  .role-btn {
+    padding: 10px 10px; border-radius: 12px; border: none; background: transparent;
+    color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer;
+    font-family: inherit; transition: 0.2s;
+  }
+  .role-btn.active {
+    background: var(--lime); color: #090D04;
+    box-shadow: 0 6px 20px rgba(163,230,53,0.22);
+  }
+
+  /* App Shell */
+  .app-shell {
+    width: 100%; max-width: 450px;
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 28px; overflow: hidden;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.65);
+  }
+
+  /* Push Notification Toast */
+  .push-toast {
+    position: fixed; top: 14px; left: 50%;
+    transform: translateX(-50%) translateY(-160px);
+    width: calc(100% - 24px); max-width: 420px;
+    background: rgba(18, 22, 31, 0.97); backdrop-filter: blur(14px);
+    border: 1px solid rgba(163,230,53,0.55); border-radius: 18px;
+    padding: 12px 14px; display: flex; gap: 11px; align-items: flex-start;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75); z-index: 999;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .push-toast.show { transform: translateX(-50%) translateY(0); }
+  .push-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--lime), #65A30D); color: #090D04;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+  }
+  .push-body { flex: 1; font-size: 12.5px; line-height: 1.45; }
+  .push-title { font-weight: 800; color: #fff; display: flex; justify-content: space-between; gap: 8px; }
+  .push-time { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+
+  /* Header */
+  .app-header {
+    background: linear-gradient(180deg, #1A202D 0%, #12151C 100%);
+    padding: 16px 16px 13px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .gym-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .gym-avatar {
+    width: 42px; height: 42px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--lime), #4D7C0F); color: #090D04;
+    font-weight: 900; font-size: 19px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(163,230,53,0.22); flex-shrink: 0;
+  }
+  .gym-name { font-size: 15px; font-weight: 900; color: #fff; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gym-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .bell-btn {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    position: relative; font-size: 16px; flex-shrink: 0;
+  }
+  .bell-dot {
+    position: absolute; top: 7px; right: 8px; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber);
+  }
+
+  .app-body { padding: 14px; display: flex; flex-direction: column; gap: 13px; }
+  .view-panel { display: none; flex-direction: column; gap: 13px; }
+  .view-panel.active { display: flex; }
+
+  /* Admin Sub-Tabs */
+  .sub-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--card); padding: 4px; border-radius: 14px; border: 1px solid var(--border);
+  }
+  .sub-tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit; transition: 0.15s;
+  }
+  .sub-tab.active { background: var(--card-2); color: var(--lime); border: 1px solid rgba(163,230,53,0.3); }
+  .admin-sec { display: none; flex-direction: column; gap: 12px; }
+  .admin-sec.active { display: flex; }
+
+  /* Live Gym Status Banner */
+  .gym-status-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-radius: 16px; padding: 12px 14px; transition: 0.25s;
+  }
+  .gym-status-bar.open {
+    background: linear-gradient(135deg, rgba(34,197,94,0.17), rgba(34,197,94,0.05));
+    border: 1px solid rgba(34,197,94,0.42);
+  }
+  .gym-status-bar.closed {
+    background: linear-gradient(135deg, rgba(239,68,68,0.19), rgba(239,68,68,0.05));
+    border: 1px solid rgba(239,68,68,0.45);
+  }
+  .gs-left { display: flex; align-items: center; gap: 10px; }
+  .gs-ico {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+  }
+  .gym-status-bar.open .gs-ico { background: rgba(34,197,94,0.2); }
+  .gym-status-bar.closed .gs-ico { background: rgba(239,68,68,0.2); }
+  .gs-title { font-size: 13.5px; font-weight: 900; color: #fff; }
+  .gs-sub { font-size: 11px; color: var(--muted); }
+
+  /* Announcement Banner */
+  .announce-bar {
+    background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(56,189,248,0.04));
+    border: 1px solid rgba(56,189,248,0.38); border-radius: 14px;
+    padding: 10px 13px; font-size: 12px; color: #E0F2FE;
+    display: flex; align-items: flex-start; gap: 9px; line-height: 1.45;
+  }
+  .announce-bar strong { color: var(--blue); }
+
+  /* Expiry Alert */
+  .expiry-alert {
+    background: linear-gradient(135deg, rgba(245,158,11,0.17) 0%, rgba(239,68,68,0.11) 100%);
+    border: 1px solid rgba(245,158,11,0.45); border-radius: 18px;
+    padding: 13px 14px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .expiry-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(245,158,11,0.22); color: #FCD34D;
+    padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  }
+  .expiry-title { font-size: 14px; font-weight: 800; color: #fff; margin-top: 5px; }
+  .expiry-desc { font-size: 12px; color: #CBD5E1; line-height: 1.45; margin-top: 2px; }
+  .expiry-actions { display: flex; gap: 8px; }
+
+  /* Buttons */
+  .btn-sm {
+    flex: 1; padding: 9px 11px; border-radius: 11px; border: none;
+    font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit; transition: 0.15s;
+  }
+  .btn-sm:active { transform: scale(0.97); }
+  .btn-amber { background: var(--amber); color: #1C1003; }
+  .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
+  .btn-lime { background: var(--lime); color: #090D04; }
+  .btn-red { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.35); }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
+  }
+  .icon-btn:hover { border-color: var(--red); color: #FCA5A5; background: rgba(239,68,68,0.15); }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 14px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 11px; gap: 8px; flex-wrap: wrap;
+  }
+  .card-title { font-size: 13.5px; font-weight: 800; color: #fff; }
+  .card-tag {
+    font-size: 10.5px; font-weight: 700; color: var(--lime);
+    background: rgba(163,230,53,0.12); padding: 3px 9px; border-radius: 99px;
+  }
+
+  /* Sessions Ring */
+  .sessions-grid { display: flex; align-items: center; gap: 15px; }
+  .ring-wrap { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 92px; height: 92px; }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 9; }
+  .ring-fg {
+    fill: none; stroke: var(--lime); stroke-width: 9; stroke-linecap: round;
+    stroke-dasharray: 251.2; stroke-dashoffset: 75.36; transition: stroke-dashoffset 0.45s ease;
+  }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-num { font-size: 21px; font-weight: 900; color: #fff; line-height: 1; }
+  .ring-den { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .sessions-info { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .stat-line { display: flex; justify-content: space-between; font-size: 12px; }
+  .stat-line span { color: var(--muted); }
+  .stat-line strong { color: #fff; }
+
+  /* Weekly Schedule Grid (Days Open / Closed) */
+  .sched-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .sched-day {
+    border-radius: 11px; padding: 7px 3px; text-align: center;
+    border: 1px solid var(--border); background: var(--card-2);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: 0.15s;
+  }
+  .sched-day.clickable { cursor: pointer; }
+  .sched-day.clickable:hover { border-color: var(--lime); }
+  .sched-day.open { background: rgba(34,197,94,0.13); border-color: rgba(34,197,94,0.38); }
+  .sched-day.off { background: rgba(239,68,68,0.13); border-color: rgba(239,68,68,0.38); }
+  .sd-name { font-size: 10.5px; font-weight: 800; color: #fff; }
+  .sd-state { font-size: 9.5px; font-weight: 800; }
+  .sched-day.open .sd-state { color: #4ADE80; }
+  .sched-day.off .sd-state { color: #FCA5A5; }
+
+  /* Crowd Meter */
+  .crowd-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .crowd-opt {
+    border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+    border-radius: 11px; padding: 8px 6px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit; text-align: center; transition: 0.15s;
+  }
+  .crowd-opt.active.low { background: rgba(34,197,94,0.18); border-color: var(--emerald); color: #4ADE80; }
+  .crowd-opt.active.med { background: rgba(245,158,11,0.18); border-color: var(--amber); color: #FCD34D; }
+  .crowd-opt.active.high { background: rgba(239,68,68,0.18); border-color: var(--red); color: #FCA5A5; }
+
+  /* Lists */
+  .list-col { display: flex; flex-direction: column; gap: 8px; }
+  .row-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 9px;
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 11px;
+  }
+  .row-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+  .row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .coach-av {
+    width: 36px; height: 36px; border-radius: 11px;
+    background: #2C3245; color: #fff; font-weight: 900; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0;
+  }
+  .status-dot {
+    position: absolute; bottom: -2px; right: -2px; width: 11px; height: 11px;
+    border-radius: 50%; border: 2px solid var(--card-2);
+  }
+  .status-dot.in { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .status-dot.out { background: var(--red); }
+  .item-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-sub { font-size: 11px; color: var(--muted); }
+
+  .pill-status {
+    font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 99px;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .pill-in { background: rgba(34,197,94,0.15); color: #4ADE80; border: 1px solid rgba(34,197,94,0.35); }
+  .pill-out { background: rgba(239,68,68,0.14); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3); }
+  .pill-amber { background: rgba(245,158,11,0.16); color: #FCD34D; border: 1px solid rgba(245,158,11,0.35); }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+  /* Toggle Switch */
+  .toggle {
+    width: 46px; height: 25px; border-radius: 99px;
+    background: rgba(239,68,68,0.35); border: 1px solid rgba(239,68,68,0.5);
+    position: relative; cursor: pointer; transition: 0.2s; flex-shrink: 0;
+  }
+  .toggle.on { background: rgba(34,197,94,0.35); border-color: var(--emerald); }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: 0.2s;
+  }
+  .toggle.on::after { left: 24px; background: #4ADE80; }
+
+  /* Forms inside Admin */
+  .mini-form {
+    display: flex; flex-direction: column; gap: 8px;
+    background: rgba(255,255,255,0.025); border: 1px dashed rgba(163,230,53,0.32);
+    border-radius: 14px; padding: 11px; margin-top: 10px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .inp {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    color: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12px;
+    font-family: inherit; outline: none;
+  }
+  .inp:focus { border-color: var(--lime); }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 11px 12px; }
+  .kpi-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 21px; font-weight: 900; margin-top: 2px; }
+  .kpi.warn { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
+  .kpi.warn .kpi-val { color: #FCD34D; }
+
+  .exp-days { color: #FCD34D; font-weight: 800; }
+  .exp-days.ok { color: #4ADE80; }
+  .wa-mini {
+    background: #22C55E; color: #052E16; border: none; border-radius: 9px;
+    padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+  }
+  .wa-mini.sent { background: rgba(34,197,94,0.18); color: #4ADE80; border: 1px solid rgba(34,197,94,0.35); }
+  .renew-mini {
+    background: rgba(163,230,53,0.18); color: var(--lime); border: 1px solid rgba(163,230,53,0.38);
+    border-radius: 9px; padding: 6px 8px; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+
+  /* QR Pass */
+  .qr-pass {
+    background: linear-gradient(135deg, #171B24 0%, #0E1016 100%);
+    border: 1px solid rgba(163,230,53,0.3); border-radius: 20px;
+    padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .qr-box { width: 72px; height: 72px; background: #fff; border-radius: 11px; padding: 5px; flex-shrink: 0; }
+  .qr-id { font-size: 10.5px; color: var(--lime); font-weight: 800; letter-spacing: 0.7px; }
+  .qr-member { font-size: 14.5px; font-weight: 900; margin: 2px 0; }
+  .qr-exp { font-size: 11px; color: var(--muted); }
+
+  /* Sticky Agency CTA */
+  .agency-bar {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 22px); max-width: 450px;
+    background: rgba(14, 17, 25, 0.95); backdrop-filter: blur(14px);
+    border: 1px solid rgba(163,230,53,0.38); border-radius: 18px;
+    padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.68); z-index: 90;
+  }
+  .agency-txt { font-size: 11px; line-height: 1.35; }
+  .agency-txt strong { color: var(--lime); display: block; font-size: 12px; }
+  .agency-cta {
+    background: var(--lime); color: #090D04; text-decoration: none;
+    padding: 8px 13px; border-radius: 11px; font-weight: 900; font-size: 11.5px; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="push-toast" id="pushToast">
+  <div class="push-icon">🔔</div>
+  <div class="push-body">
+    <div class="push-title"><span id="pushTitle">إشعار التطبيق</span><span class="push-time" id="pushTime">الآن</span></div>
+    <div id="pushMsg"></div>
+  </div>
+</div>
+
+<div class="top-controls">
+  <div class="brand-strip">
+    <span>⚡ <strong id="topDemoLbl">نموذج حي تفاعلي لتطبيق لاصال</strong></span>
+    <div class="top-btns">
+      <button class="chip-btn" id="resetBtn" onclick="resetDemo()" title="إعادة ضبط النموذج">↺</button>
+      <button class="chip-btn" id="langBtn" onclick="toggleLang()">FR</button>
+    </div>
+  </div>
+  <div class="role-switcher">
+    <button class="role-btn active" id="btnMember" onclick="switchRole('member')">📱 واجهة العضو</button>
+    <button class="role-btn" id="btnAdmin" onclick="switchRole('admin')">🛡️ لوحة الإدارة (التحكم الكامل)</button>
+  </div>
+</div>
+
+<div class="app-shell">
+  <div class="app-header">
+    <div class="gym-brand">
+      <div class="gym-avatar" id="gymLogo">🏋️</div>
+      <div style="min-width:0;">
+        <div class="gym-name" id="gymNameTitle">اسم لاصال ديالك</div>
+        <div class="gym-sub" id="gymSubTitle">تطبيق جاهز قابل للتخصيص باسم وألوان لاصال</div>
+      </div>
+    </div>
+    <button class="bell-btn" onclick="triggerExpiryPush()" title="جرب الإشعار">
+      🔔<span class="bell-dot"></span>
+    </button>
+  </div>
+
+  <div class="app-body">
+    <!-- ==================== MEMBER VIEW ==================== -->
+    <div class="view-panel active" id="viewMember">
+
+      <!-- Live Gym Open/Closed + Crowd -->
+      <div class="gym-status-bar open" id="memberGymStatusBar">
+        <div class="gs-left">
+          <div class="gs-ico">🚪</div>
+          <div>
+            <div class="gs-title" id="memberGymStatusTitle">لاصال مفتوحة دابا</div>
+            <div class="gs-sub" id="memberGymStatusSub">التوقيت: 07:00 – 22:00 • الكثافة: متوسطة</div>
+          </div>
+        </div>
+        <span class="pill-status pill-in" id="memberGymStatusPill"><span class="pulse"></span><span>مفتوحة الآن</span></span>
+      </div>
+
+      <!-- Live Admin Announcement (shown if set) -->
+      <div class="announce-bar" id="memberAnnounceBar">
+        <span>📢</span>
+        <div id="memberAnnounceText"></div>
+      </div>
+
+      <!-- 7-Day Auto Expiry Notification -->
+      <div class="expiry-alert">
+        <div>
+          <span class="expiry-badge" id="tExpBadge">⚠️ تنبيه تلقائي قبل سيمانة (-7 أيام)</span>
+          <div class="expiry-title" id="tExpTitle">اشتراكك كيسالي بعد 5 أيام (17 دجنبر)</div>
+          <div class="expiry-desc" id="tExpDesc">التطبيق كيعلّم الكليان أوتوماتيكياً قبل أسبوع باش يجدد فوقتو بلا ما يضيع اشتراكو.</div>
+        </div>
+        <div class="expiry-actions">
+          <button class="btn-sm btn-amber" id="tRenewBtn" onclick="renewClick()">✓ جدّد الاشتراك دابا</button>
+          <button class="btn-sm btn-ghost" id="tTestPushBtn" onclick="triggerExpiryPush()">🔔 جرب الإشعار</button>
+        </div>
+      </div>
+
+      <!-- Sessions Counter -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" id="tSessTitle">🏋️‍♂️ الحصص لي ضربتي هاد الشهر</div>
+          <span class="card-tag" id="tStreakTag">🔥 4 أيام متتالية</span>
+        </div>
+        <div class="sessions-grid">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 96 96">
+              <circle class="ring-bg" cx="48" cy="48" r="40"></circle>
+              <circle class="ring-fg" id="sessRing" cx="48" cy="48" r="40"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num" id="sessNum">14</div>
+              <div class="ring-den" id="sessDen">/ 20</div>
+            </div>
+          </div>
+          <div class="sessions-info">
+            <div class="stat-line"><span id="tDoneLbl">الحصص المنجزة:</span><strong id="sessDoneTxt">14 حصة</strong></div>
+            <div class="stat-line"><span id="tLeftLbl">الحصص المتبقية:</span><strong id="sessLeftTxt" style="color:var(--lime);">6 حصص</strong></div>
+            <div class="stat-line"><span id="tLastLbl">آخر دخول:</span><strong id="lastCheckTxt">اليوم 10:15</strong></div>
+            <button class="btn-sm btn-lime" style="margin-top:4px;" id="tCheckInBtn" onclick="addSession()">+ تسجيل دخول حصة (Scan QR)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Opening Schedule (Synced from Admin!) -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" id="tMemberSchedTitle">📅 أيام العمل والعطلة</div>
+          <span class="card-tag" id="memberHoursTag">07:00 – 22:00</span>
+        </div>
+        <div class="sched-grid" id="memberScheduleGrid"></div>
+      </div>
+
+      <!-- Live Coach Presence -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" id="tCoachTitle">⚡ الكوتشات الحاضرين دابا</div>
+          <span class="card-tag" id="tLiveTag">مباشر LIVE</span>
+        </div>
+        <div class="list-col" id="memberCoachList"></div>
+      </div>
+
+      <!-- Digital QR Pass -->
+      <div class="qr-pass">
+        <div style="flex:1;">
+          <div class="qr-id">PASS #GYM-2048</div>
+          <div class="qr-member" id="tMemberName">كريم المنصوري</div>
+          <div class="qr-exp" id="tQrExp">بطاقة الدخول الرقمية • صالحة حتى 17/12/2026</div>
+        </div>
+        <div class="qr-box">
+          <svg viewBox="0 0 29 29" width="100%" height="100%" shape-rendering="crispEdges">
+            <rect width="29" height="29" fill="#fff"/>
+            <path fill="#090D04" d="M1,1h7v7h-7zM2,2v5h5v-5zM3,3h3v3h-3z M21,1h7v7h-7zM22,2v5h5v-5zM23,3h3v3h-3z M1,21h7v7h-7zM2,22v5h5v-5zM3,23h3v3h-3z M10,2h2v2h-2zM14,2h3v2h-3zM18,3h2v3h-2zM10,6h4v2h-4zM16,6h3v2h-3z M2,10h3v2h-3zM7,10h4v2h-4zM13,10h3v3h-3zM18,10h4v2h-4zM24,10h3v2h-3z M1,14h2v3h-2zM5,14h4v2h-4zM11,15h3v3h-3zM16,14h4v2h-4zM22,14h5v2h-5z M3,18h4v2h-4zM9,18h3v2h-3zM15,18h3v3h-3zM20,18h4v2h-4zM26,18h2v4h-2z M10,22h4v2h-4zM16,22h3v2h-3zM21,21h4v3h-4zM10,26h3v2h-3zM15,25h5v3h-5zM22,26h5v2h-5z"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== ADMIN & OWNER VIEW ==================== -->
+    <div class="view-panel" id="viewAdmin">
+
+      <!-- Dynamic KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl" id="tKpi1">الأعضاء المسجلين</div>
+          <div class="kpi-val" id="kpiTotalMembers" style="color:var(--lime);">5</div>
+        </div>
+        <div class="kpi warn">
+          <div class="kpi-lbl" id="tKpi2">قرب يسالي اشتراكهم (-7 أيام)</div>
+          <div class="kpi-val" id="kpiExpiring">4</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl" id="tKpi3">الحضور اليوم (Scan)</div>
+          <div class="kpi-val" id="adminCheckins">67</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl" id="tKpi4">الكوتشات الحاضرين</div>
+          <div class="kpi-val" id="kpiCoachesIn" style="color:var(--emerald);">2 / 3</div>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Sub-Tabs -->
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="tabGym" onclick="switchAdminTab('gym')">🚪 لاصال والأيام</button>
+        <button class="sub-tab" id="tabCoaches" onclick="switchAdminTab('coaches')">💪 الكوتشات</button>
+        <button class="sub-tab" id="tabMembers" onclick="switchAdminTab('members')">👥 الأعضاء</button>
+      </div>
+
+      <!-- SUB-TAB 1: GYM STATUS, DAYS OFF, HOURS, CROWD, ANNOUNCEMENT -->
+      <div class="admin-sec active" id="secGym">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" id="tAdminGymOpenTitle">🚪 فتح / إغلاق لاصال الآن</div>
+            <span class="card-tag" id="tSyncTag1">تحديث فوري</span>
+          </div>
+          <div class="row-item">
+            <div class="row-left">
+              <div class="coach-av">🚪<span class="status-dot in" id="adminGymDot"></span></div>
+              <div>
+                <div class="item-name" id="adminGymLbl">لاصال مفتوحة حالياً</div>
+                <div class="item-sub" id="adminGymDesc">🟢 ظاهر للأعضاء: مفتوحة الآن</div>
+              </div>
+            </div>
+            <div class="toggle on" id="adminGymToggle" onclick="toggleGymOpen()"></div>
+          </div>
+
+          <div style="margin-top:11px;">
+            <div class="item-sub" id="tCrowdLbl" style="margin-bottom:5px;font-weight:700;">📊 كثافة القاعة دابا (تظهر للأعضاء):</div>
+            <div class="crowd-row" id="crowdSelector"></div>
+          </div>
+        </div>
+
+        <!-- Weekly Schedule & Days Off Manager -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" id="tAdminSchedTitle">📅 أيام العمل والعطلة (اضغط لتحديد يوم عطلة)</div>
+          </div>
+          <div class="sched-grid" id="adminScheduleGrid"></div>
+          <div class="mini-form">
+            <div class="form-row">
+              <input class="inp" id="inpOpenTime" value="07:00" placeholder="وقت الفتح (07:00)">
+              <input class="inp" id="inpCloseTime" value="22:00" placeholder="وقت الإغلاق (22:00)">
+            </div>
+            <button class="btn-sm btn-lime" id="tSaveHoursBtn" onclick="saveHours()">💾 حفظ التوقيت اليومي</button>
+          </div>
+        </div>
+
+        <!-- Quick Announcement / Special Holiday Notice -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" id="tAnnounceTitle">📢 إعلان سريع للأعضاء (عطلة / صيانة / عرض)</div>
+          </div>
+          <div class="mini-form" style="margin-top:0;">
+            <input class="inp" id="inpAnnounce" placeholder="مثال: لاصال مسدودة يوم الأحد للصيانة...">
+            <div style="display:flex;gap:7px;">
+              <button class="btn-sm btn-lime" id="tPublishAnnBtn" onclick="saveAnnouncement()">📢 نشر للأعضاء</button>
+              <button class="btn-sm btn-red" style="flex:0.45;" id="tClearAnnBtn" onclick="clearAnnouncement()">مسح</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: COACHES ADD / REMOVE / PRESENT-ABSENT -->
+      <div class="admin-sec" id="secCoaches">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" id="tAdminCoachTitle">🎛️ إدارة الكوتشات (حاضر / خارج / حذف)</div>
+            <span class="card-tag" id="tSyncTag2">متزامن مباشرة</span>
+          </div>
+          <div class="list-col" id="adminCoachList"></div>
+
+          <!-- Add New Coach Form -->
+          <div class="mini-form">
+            <div style="font-size:12px;font-weight:800;color:var(--lime);" id="tAddCoachHead">+ إضافة كوتش جديد</div>
+            <div class="form-row">
+              <input class="inp" id="inpCoachName" placeholder="اسم الكوتش (مثال: كوتش رشيد)">
+              <input class="inp" id="inpCoachSpec" placeholder="التخصص (مثال: Boxe / Cardio)">
+            </div>
+            <input class="inp" id="inpCoachNote" placeholder="ملاحظة (مثال: حاضر من 16:00 حتى 21:00)">
+            <button class="btn-sm btn-lime" id="tAddCoachBtn" onclick="addCoach()">+ زيادة الكوتش للقائمة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: MEMBERS ADD / RENEW / +SESSION / REMIND / DELETE -->
+      <div class="admin-sec" id="secMembers">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" id="tExpListTitle">👥 الأعضاء والتذكير التلقائي (-7 أيام)</div>
+            <button class="wa-mini" id="tRemindAll" onclick="remindAll()">🔔 تذكير للكل</button>
+          </div>
+          <div class="list-col" id="membersList"></div>
+
+          <!-- Add New Member Form -->
+          <div class="mini-form">
+            <div style="font-size:12px;font-weight:800;color:var(--lime);" id="tAddMemberHead">+ تسجيل عضو جديد</div>
+            <div class="form-row">
+              <input class="inp" id="inpMemName" placeholder="اسم العضو (مثال: أيوب)">
+              <input class="inp" id="inpMemDays" type="number" min="1" max="365" value="30" placeholder="مدة الاشتراك (أيام)">
+            </div>
+            <div class="form-row">
+              <input class="inp" id="inpMemTotal" type="number" min="4" max="60" value="20" placeholder="عدد الحصص (20)">
+              <button class="btn-sm btn-lime" id="tAddMemBtn" onclick="addMember()">+ تسجيل العضو</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Sticky Agency Footer -->
+<div class="agency-bar">
+  <div class="agency-txt">
+    <strong>ISSAM — WEB &amp; MOBILE</strong>
+    <span id="tAgencySub">تطبيق متكامل باسم وألوان لاصال ديالك</span>
+  </div>
+  <a class="agency-cta" id="tAgencyCta" href="https://wa.me/212706502285?text=السلام%20عليكم%20عصام،%20شفت%20نموذج%20تطبيق%20لاصال%20وبغيت%20معلومات%20أكثر" target="_blank">💬 تواصل معنا</a>
+</div>
+
+<script>
+const STORE_KEY = 'issam_gym_demo_v2';
+const params = new URLSearchParams(location.search);
+const customGym = params.get('gym') ? params.get('gym').trim() : '';
+
+const DEFAULT_DATA = {
+  lang: 'ar',
+  gymIsOpen: true,
+  openTime: '07:00',
+  closeTime: '22:00',
+  crowd: 'med', // low | med | high
+  announcementAr: 'تنبيه: يوم الأحد عطلة أسبوعية (صيانة القاعة) — مرحباً بكم من الإثنين للسبت!',
+  announcementFr: 'Info : Fermeture hebdomadaire le dimanche (entretien) — Ouvert du lundi au samedi !',
+  daysOpen: [true, true, true, true, true, true, false], // Mon..Sun (Sun closed by default)
+  sessionsDone: 14,
+  sessionsTotal: 20,
+  adminCheckins: 67,
+  coaches: [
+    { id: 1, name: 'كوتش أمين / Coach Amine', spec: 'Musculation & Force', note: 'حاضر حتى 22:00', present: true },
+    { id: 2, name: 'كوتش سلمى / Coach Salma', spec: 'Fitness & Cardio', note: 'حصة جماعية الآن', present: true },
+    { id: 3, name: 'كوتش يوسف / Coach Youssef', spec: 'CrossFit & Boxe', note: 'يرجع مع 18:00', present: false }
+  ],
+  members: [
+    { id: 1, name: 'ياسين بنعلي', days: 2, done: 18, total: 20, reminded: false },
+    { id: 2, name: 'سلمى الراضي', days: 4, done: 13, total: 16, reminded: false },
+    { id: 3, name: 'كريم المنصوري', days: 5, done: 14, total: 20, reminded: false },
+    { id: 4, name: 'خديجة العمراني', days: 7, done: 15, total: 20, reminded: false },
+    { id: 5, name: 'أمين التازي', days: 22, done: 6, total: 20, reminded: false }
+  ]
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), JSON.parse(raw));
+  } catch {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+let S = loadState();
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {}
+}
+
+const daysAr = ['إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+const daysFr = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+function getGymDisplayName() {
+  if (customGym) return customGym;
+  return S.lang === 'ar' ? 'اسم لاصال ديالك' : 'VOTRE SALLE DE SPORT';
+}
+
+function showPush(title, msg) {
+  const toast = document.getElementById('pushToast');
+  document.getElementById('pushTitle').textContent = title;
+  document.getElementById('pushMsg').textContent = msg;
+  document.getElementById('pushTime').textContent = S.lang === 'ar' ? 'الآن' : 'À l\'instant';
+  toast.classList.add('show');
+  clearTimeout(window._pt);
+  window._pt = setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+function initials(name) {
+  const clean = name.replace(/كوتش|coach/gi, '').trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || 'C') + (parts[1]?.[0] || '')).toUpperCase();
+}
+
+function crowdLabel() {
+  if (S.lang === 'ar') {
+    return S.crowd === 'low' ? 'هادئة 🟢' : S.crowd === 'med' ? 'متوسطة 🟡' : 'عامرة 🔴';
+  }
+  return S.crowd === 'low' ? 'Calme 🟢' : S.crowd === 'med' ? 'Modérée 🟡' : 'Forte affluence 🔴';
+}
+
+function renderAll() {
+  const ar = S.lang === 'ar';
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  document.body.classList.toggle('ltr', !ar);
+  document.getElementById('langBtn').textContent = ar ? 'FR' : 'عربي';
+
+  // Brand
+  document.getElementById('gymNameTitle').textContent = getGymDisplayName();
+  document.getElementById('gymLogo').textContent = customGym ? customGym.charAt(0).toUpperCase() : '🏋️';
+
+  // Static labels
+  const labels = ar ? {
+    topDemoLbl: 'نموذج حي تفاعلي لتطبيق لاصال',
+    btnMember: '📱 واجهة العضو',
+    btnAdmin: '🛡️ لوحة الإدارة (التحكم الكامل)',
+    gymSubTitle: 'تطبيق جاهز قابل للتخصيص باسم وألوان لاصال',
+    tExpBadge: '⚠️ تنبيه تلقائي قبل سيمانة (-7 أيام)',
+    tExpTitle: 'اشتراكك كيسالي بعد 5 أيام (17 دجنبر)',
+    tExpDesc: 'التطبيق كيعلّم الكليان أوتوماتيكياً قبل أسبوع باش يجدد فوقتو بلا ما يضيع اشتراكو.',
+    tRenewBtn: '✓ جدّد الاشتراك دابا',
+    tTestPushBtn: '🔔 جرب الإشعار',
+    tSessTitle: '🏋️‍♂️ الحصص لي ضربتي هاد الشهر',
+    tStreakTag: '🔥 4 أيام متتالية',
+    tDoneLbl: 'الحصص المنجزة:',
+    tLeftLbl: 'الحصص المتبقية:',
+    tLastLbl: 'آخر دخول:',
+    tCheckInBtn: '+ تسجيل دخول حصة (Scan QR)',
+    tMemberSchedTitle: '📅 أيام العمل والعطلة',
+    tCoachTitle: '⚡ الكوتشات الحاضرين دابا',
+    tLiveTag: 'مباشر LIVE',
+    tMemberName: 'كريم المنصوري',
+    tQrExp: 'بطاقة الدخول الرقمية • صالحة حتى 17/12/2026',
+    tKpi1: 'الأعضاء المسجلين',
+    tKpi2: 'قرب يسالي اشتراكهم (-7 أيام)',
+    tKpi3: 'الحضور اليوم (Scan)',
+    tKpi4: 'الكوتشات الحاضرين',
+    tabGym: '🚪 لاصال والأيام',
+    tabCoaches: '💪 الكوتشات',
+    tabMembers: '👥 الأعضاء',
+    tAdminGymOpenTitle: '🚪 فتح / إغلاق لاصال الآن',
+    tSyncTag1: 'تحديث فوري',
+    tCrowdLbl: '📊 كثافة القاعة دابا (تظهر للأعضاء):',
+    tAdminSchedTitle: '📅 أيام العمل والعطلة (اضغط على أي يوم لتعطيله/فتحه)',
+    tSaveHoursBtn: '💾 حفظ التوقيت اليومي',
+    tAnnounceTitle: '📢 إعلان سريع للأعضاء (عطلة استثنائية / صيانة / عرض)',
+    tPublishAnnBtn: '📢 نشر للأعضاء',
+    tClearAnnBtn: 'مسح',
+    tAdminCoachTitle: '🎛️ إدارة الكوتشات (حاضر / خارج / حذف)',
+    tSyncTag2: 'متزامن مباشرة',
+    tAddCoachHead: '+ إضافة كوتش جديد',
+    tAddCoachBtn: '+ زيادة الكوتش للقائمة',
+    tExpListTitle: '👥 الأعضاء والتذكير التلقائي (-7 أيام)',
+    tRemindAll: '🔔 تذكير للكل',
+    tAddMemberHead: '+ تسجيل عضو جديد',
+    tAddMemBtn: '+ تسجيل العضو',
+    tAgencySub: 'تطبيق متكامل باسم وألوان لاصال ديالك',
+    tAgencyCta: '💬 تواصل معنا'
+  } : {
+    topDemoLbl: 'Démo Interactive App Salle de Sport',
+    btnMember: '📱 Espace Membre',
+    btnAdmin: '🛡️ Espace Gérant (Contrôle Total)',
+    gymSubTitle: 'Application prête à personnaliser au nom & couleurs de votre salle',
+    tExpBadge: '⚠️ Alerte Auto 7 jours avant fin (J-7)',
+    tExpTitle: 'Votre abonnement expire dans 5 jours (17 déc.)',
+    tExpDesc: 'L\'application prévient automatiquement chaque membre 1 semaine avant l\'échéance.',
+    tRenewBtn: '✓ Renouveler maintenant',
+    tTestPushBtn: '🔔 Tester l\'alerte',
+    tSessTitle: '🏋️‍♂️ Séances effectuées ce mois',
+    tStreakTag: '🔥 Série de 4 jours',
+    tDoneLbl: 'Séances faites :',
+    tLeftLbl: 'Séances restantes :',
+    tLastLbl: 'Dernière entrée :',
+    tCheckInBtn: '+ Valider une séance (Scan QR)',
+    tMemberSchedTitle: '📅 Jours d\'ouverture & fermeture',
+    tCoachTitle: '⚡ Présence des Coachs en direct',
+    tLiveTag: 'EN DIRECT',
+    tMemberName: 'Karim El Mansouri',
+    tQrExp: 'Pass QR Digital • Valide jusqu\'au 17/12/2026',
+    tKpi1: 'Membres inscrits',
+    tKpi2: 'Expirations proches (J-7)',
+    tKpi3: 'Entrées aujourd\'hui',
+    tKpi4: 'Coachs présents',
+    tabGym: '🚪 Salle & Jours',
+    tabCoaches: '💪 Coachs',
+    tabMembers: '👥 Membres',
+    tAdminGymOpenTitle: '🚪 Ouvrir / Fermer la salle maintenant',
+    tSyncTag1: 'Synchro live',
+    tCrowdLbl: '📊 Affluence actuelle (visible par les membres) :',
+    tAdminSchedTitle: '📅 Jours d\'ouverture (cliquez sur un jour pour fermer/ouvrir)',
+    tSaveHoursBtn: '💾 Enregistrer les horaires',
+    tAnnounceTitle: '📢 Annonce rapide aux membres (jour férié / entretien)',
+    tPublishAnnBtn: '📢 Publier',
+    tClearAnnBtn: 'Effacer',
+    tAdminCoachTitle: '🎛️ Gérer les Coachs (Présent / Absent / Supprimer)',
+    tSyncTag2: 'Synchro directe',
+    tAddCoachHead: '+ Ajouter un nouveau coach',
+    tAddCoachBtn: '+ Ajouter le coach',
+    tExpListTitle: '👥 Membres & Rappels automatiques (J-7)',
+    tRemindAll: '🔔 Tout notifier',
+    tAddMemberHead: '+ Ajouter un nouveau membre',
+    tAddMemBtn: '+ Inscrire',
+    tAgencySub: 'App complète au nom & couleurs de votre salle',
+    tAgencyCta: '💬 Nous contacter'
+  };
+  Object.entries(labels).forEach(([k, v]) => {
+    const el = document.getElementById(k);
+    if (el) el.textContent = v;
+  });
+
+  // Gym Open / Closed Banner + Admin Control
+  const bar = document.getElementById('memberGymStatusBar');
+  bar.className = 'gym-status-bar ' + (S.gymIsOpen ? 'open' : 'closed');
+  document.getElementById('memberGymStatusTitle').textContent = S.gymIsOpen
+    ? (ar ? 'لاصال مفتوحة دابا' : 'Salle ouverte maintenant')
+    : (ar ? 'لاصال مسدودة حالياً' : 'Salle fermée actuellement');
+  document.getElementById('memberGymStatusSub').textContent = S.gymIsOpen
+    ? (ar ? `التوقيت: ${S.openTime} – ${S.closeTime} • الكثافة: ${crowdLabel()}` : `Horaires : ${S.openTime} – ${S.closeTime} • ${crowdLabel()}`)
+    : (ar ? `مغلقة حالياً • التوقيت المعتاد: ${S.openTime} – ${S.closeTime}` : `Fermée • Horaires habituels : ${S.openTime} – ${S.closeTime}`);
+  const pill = document.getElementById('memberGymStatusPill');
+  pill.className = 'pill-status ' + (S.gymIsOpen ? 'pill-in' : 'pill-out');
+  pill.innerHTML = `<span class="pulse"></span><span>${S.gymIsOpen ? (ar ? 'مفتوحة الآن' : 'Ouverte') : (ar ? 'مغلقة حالياً' : 'Fermée')}</span>`;
+
+  document.getElementById('adminGymDot').className = 'status-dot ' + (S.gymIsOpen ? 'in' : 'out');
+  document.getElementById('adminGymToggle').classList.toggle('on', S.gymIsOpen);
+  document.getElementById('adminGymLbl').textContent = S.gymIsOpen ? (ar ? 'لاصال مفتوحة حالياً' : 'Salle ouverte') : (ar ? 'لاصال مغلقة حالياً' : 'Salle fermée');
+  document.getElementById('adminGymDesc').textContent = S.gymIsOpen
+    ? (ar ? `🟢 ظاهر للأعضاء: مفتوحة (${S.openTime} – ${S.closeTime})` : `🟢 Visible membres : Ouverte (${S.openTime} – ${S.closeTime})`)
+    : (ar ? '🔴 ظاهر للأعضاء: مسدودة حالياً' : '🔴 Visible membres : Fermée actuellement');
+
+  // Announcement
+  const annText = ar ? S.announcementAr : S.announcementFr;
+  const annBar = document.getElementById('memberAnnounceBar');
+  if (annText && annText.trim()) {
+    annBar.style.display = 'flex';
+    document.getElementById('memberAnnounceText').innerHTML = `<strong>${ar ? 'إعلان الإدارة:' : 'Info salle :'}</strong> ${annText}`;
+  } else {
+    annBar.style.display = 'none';
+  }
+  document.getElementById('inpAnnounce').value = annText || '';
+
+  // Crowd selector
+  const crowdOpts = [
+    { k: 'low', ar: '🟢 هادئة', fr: '🟢 Calme' },
+    { k: 'med', ar: '🟡 متوسطة', fr: '🟡 Modérée' },
+    { k: 'high', ar: '🔴 عامرة', fr: '🔴 Pleine' }
+  ];
+  document.getElementById('crowdSelector').innerHTML = crowdOpts.map(o => `
+    <button class="crowd-opt ${S.crowd === o.k ? 'active ' + o.k : ''}" onclick="setCrowd('${o.k}')">${ar ? o.ar : o.fr}</button>
+  `).join('');
+
+  // Weekly Schedule (Member & Admin)
+  document.getElementById('memberHoursTag').textContent = `${S.openTime} – ${S.closeTime}`;
+  document.getElementById('inpOpenTime').value = S.openTime;
+  document.getElementById('inpCloseTime').value = S.closeTime;
+  const dNames = ar ? daysAr : daysFr;
+  document.getElementById('memberScheduleGrid').innerHTML = dNames.map((d, i) => `
+    <div class="sched-day ${S.daysOpen[i] ? 'open' : 'off'}">
+      <span class="sd-name">${d}</span>
+      <span class="sd-state">${S.daysOpen[i] ? (ar ? 'مفتوح' : 'Ouv.') : (ar ? 'عطلة' : 'Fermé')}</span>
+    </div>
+  `).join('');
+  document.getElementById('adminScheduleGrid').innerHTML = dNames.map((d, i) => `
+    <div class="sched-day clickable ${S.daysOpen[i] ? 'open' : 'off'}" onclick="toggleDay(${i})">
+      <span class="sd-name">${d}</span>
+      <span class="sd-state">${S.daysOpen[i] ? (ar ? '✓ مفتوح' : '✓ Ouv.') : (ar ? '✕ عطلة' : '✕ Off')}</span>
+    </div>
+  `).join('');
+
+  // Sessions Ring
+  document.getElementById('sessNum').textContent = S.sessionsDone;
+  document.getElementById('sessDen').textContent = `/ ${S.sessionsTotal}`;
+  const pct = Math.min(1, S.sessionsDone / S.sessionsTotal);
+  document.getElementById('sessRing').style.strokeDashoffset = (251.2 * (1 - pct)).toFixed(1);
+  const left = Math.max(0, S.sessionsTotal - S.sessionsDone);
+  document.getElementById('sessDoneTxt').textContent = ar ? `${S.sessionsDone} حصة` : `${S.sessionsDone} séances`;
+  document.getElementById('sessLeftTxt').textContent = ar ? `${left} حصص` : `${left} restantes`;
+
+  // KPIs
+  const expCount = S.members.filter(m => m.days <= 7).length;
+  const coachesIn = S.coaches.filter(c => c.present).length;
+  document.getElementById('kpiTotalMembers').textContent = S.members.length;
+  document.getElementById('kpiExpiring').textContent = expCount;
+  document.getElementById('adminCheckins').textContent = S.adminCheckins;
+  document.getElementById('kpiCoachesIn').textContent = `${coachesIn} / ${S.coaches.length}`;
+
+  // Coaches (Member & Admin)
+  document.getElementById('memberCoachList').innerHTML = S.coaches.length ? S.coaches.map(c => `
+    <div class="row-item">
+      <div class="row-left">
+        <div class="coach-av">${initials(c.name)}<span class="status-dot ${c.present ? 'in' : 'out'}"></span></div>
+        <div style="min-width:0;">
+          <div class="item-name">${c.name}</div>
+          <div class="item-sub">${c.spec}${c.note ? ' • ' + c.note : ''}</div>
+        </div>
+      </div>
+      <span class="pill-status ${c.present ? 'pill-in' : 'pill-out'}">
+        <span class="pulse"></span>${c.present ? (ar ? 'حاضر' : 'Présent') : (ar ? 'خارج' : 'Absent')}
+      </span>
+    </div>
+  `).join('') : `<div class="item-sub" style="text-align:center;padding:10px;">${ar ? 'لا يوجد كوتشات مسجلين حالياً' : 'Aucun coach enregistré'}</div>`;
+
+  document.getElementById('adminCoachList').innerHTML = S.coaches.length ? S.coaches.map(c => `
+    <div class="row-item">
+      <div class="row-left">
+        <div class="coach-av">${initials(c.name)}<span class="status-dot ${c.present ? 'in' : 'out'}"></span></div>
+        <div style="min-width:0;">
+          <div class="item-name">${c.name}</div>
+          <div class="item-sub">${c.spec} • ${c.present ? (ar ? '🟢 حاضر' : '🟢 Présent') : (ar ? '🔴 خارج' : '🔴 Absent')}</div>
+        </div>
+      </div>
+      <div class="row-actions">
+        <div class="toggle ${c.present ? 'on' : ''}" onclick="toggleCoach(${c.id})"></div>
+        <button class="icon-btn" onclick="deleteCoach(${c.id})" title="${ar ? 'حذف الكوتش' : 'Supprimer'}">🗑️</button>
+      </div>
+    </div>
+  `).join('') : `<div class="item-sub" style="text-align:center;padding:10px;">${ar ? 'اضف أول كوتش من النموذج أسفله' : 'Ajoutez un coach ci-dessous'}</div>`;
+
+  // Members List (Admin)
+  document.getElementById('membersList').innerHTML = S.members.map(m => {
+    const soon = m.days <= 7;
+    return `
+      <div class="row-item">
+        <div style="min-width:0;flex:1;">
+          <div class="item-name">${m.name}</div>
+          <div class="item-sub">
+            <span class="exp-days ${soon ? '' : 'ok'}">${ar ? `باقي ${m.days} يوم` : `J-${m.days}`}</span>
+            • ${ar ? `الحصص: ${m.done}/${m.total}` : `Séances : ${m.done}/${m.total}`}
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="renew-mini" onclick="renewMember(${m.id})" title="${ar ? 'تجديد +30 يوم' : 'Renouveler +30j'}">+30j</button>
+          ${soon ? `<button class="wa-mini ${m.reminded ? 'sent' : ''}" onclick="remindOne(${m.id})">${m.reminded ? '✓' : (ar ? '📩 تذكير' : '📩 WA')}</button>` : ''}
+          <button class="icon-btn" onclick="deleteMember(${m.id})" title="${ar ? 'حذف' : 'Supprimer'}">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Actions
+function switchRole(role) {
+  document.getElementById('btnMember').classList.toggle('active', role === 'member');
+  document.getElementById('btnAdmin').classList.toggle('active', role === 'admin');
+  document.getElementById('viewMember').classList.toggle('active', role === 'member');
+  document.getElementById('viewAdmin').classList.toggle('active', role === 'admin');
+}
+
+function switchAdminTab(tab) {
+  ['gym','coaches','members'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('sec' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+  });
+}
+
+function toggleLang() {
+  S.lang = S.lang === 'ar' ? 'fr' : 'ar';
+  saveState(); renderAll();
+}
+
+function toggleGymOpen() {
+  S.gymIsOpen = !S.gymIsOpen;
+  saveState(); renderAll();
+  showPush(
+    S.lang === 'ar' ? '🚪 تحديث حالة لاصال' : '🚪 Statut salle mis à jour',
+    S.gymIsOpen
+      ? (S.lang === 'ar' ? 'لاصال دابا ظاهرة للأعضاء: مفتوحة الآن 🟢' : 'Votre salle est affichée OUVERTE 🟢')
+      : (S.lang === 'ar' ? 'لاصال دابا ظاهرة للأعضاء: مسدودة حالياً 🔴' : 'Votre salle est affichée FERMÉE 🔴')
+  );
+}
+
+function setCrowd(level) {
+  S.crowd = level;
+  saveState(); renderAll();
+  showPush(S.lang === 'ar' ? '📊 تحديث كثافة القاعة' : '📊 Affluence mise à jour', crowdLabel());
+}
+
+function toggleDay(i) {
+  S.daysOpen[i] = !S.daysOpen[i];
+  saveState(); renderAll();
+  const d = (S.lang === 'ar' ? daysAr : daysFr)[i];
+  showPush(
+    S.lang === 'ar' ? '📅 تحديث جدول الأيام' : '📅 Planning mis à jour',
+    S.daysOpen[i]
+      ? (S.lang === 'ar' ? `يوم ${d} أصبح يوم عمل (مفتوح) 🟢` : `${d} défini comme OUVERT 🟢`)
+      : (S.lang === 'ar' ? `يوم ${d} تم تحديده كيوم عطلة (مسدود) 🔴` : `${d} défini comme JOUR DE FERMETURE 🔴`)
+  );
+}
+
+function saveHours() {
+  const o = document.getElementById('inpOpenTime').value.trim();
+  const c = document.getElementById('inpCloseTime').value.trim();
+  if (o) S.openTime = o;
+  if (c) S.closeTime = c;
+  saveState(); renderAll();
+  showPush(S.lang === 'ar' ? '✅ تم حفظ التوقيت' : '✅ Horaires enregistrés', `${S.openTime} – ${S.closeTime}`);
+}
+
+function saveAnnouncement() {
+  const txt = document.getElementById('inpAnnounce').value.trim();
+  if (S.lang === 'ar') S.announcementAr = txt; else S.announcementFr = txt;
+  saveState(); renderAll();
+  showPush(S.lang === 'ar' ? '📢 تم نشر الإعلان' : '📢 Annonce publiée', txt || (S.lang === 'ar' ? 'تم مسح الإعلان' : 'Annonce effacée'));
+}
+
+function clearAnnouncement() {
+  S.announcementAr = ''; S.announcementFr = '';
+  saveState(); renderAll();
+  showPush(S.lang === 'ar' ? '🗑️ تم مسح الإعلان' : '🗑️ Annonce effacée', S.lang === 'ar' ? 'الإعلان لم يعد يظهر للأعضاء.' : 'L\'annonce a été retirée.');
+}
+
+function toggleCoach(id) {
+  const c = S.coaches.find(x => x.id === id);
+  if (!c) return;
+  c.present = !c.present;
+  saveState(); renderAll();
+  showPush(
+    S.lang === 'ar' ? '⚡ تحديث حالة الكوتش' : '⚡ Statut coach mis à jour',
+    `${c.name} → ${c.present ? (S.lang === 'ar' ? 'حاضر فـ لاصال 🟢' : 'Présent 🟢') : (S.lang === 'ar' ? 'خارج حالياً 🔴' : 'Absent 🔴')}`
+  );
+}
+
+function addCoach() {
+  const name = document.getElementById('inpCoachName').value.trim();
+  const spec = document.getElementById('inpCoachSpec').value.trim() || 'Fitness & Coaching';
+  const note = document.getElementById('inpCoachNote').value.trim() || (S.lang === 'ar' ? 'حاضر الآن' : 'Présent');
+  if (!name) return showPush('⚠️', S.lang === 'ar' ? 'كتب اسم الكوتش أولاً' : 'Entrez le nom du coach');
+  S.coaches.push({ id: Date.now(), name, spec, note, present: true });
+  document.getElementById('inpCoachName').value = '';
+  document.getElementById('inpCoachSpec').value = '';
+  document.getElementById('inpCoachNote').value = '';
+  saveState(); renderAll();
+  showPush(S.lang === 'ar' ? '✅ تم إضافة الكوتش' : '✅ Coach ajouté', `${name} (${spec})`);
+}
+
+function deleteCoach(id) {
+  const c = S.coaches.find(x => x.id === id);
+  S.coaches = S.coaches.filter(x => x.id !== id);
+  saveState(); renderAll();
+  if (c) showPush(S.lang === 'ar' ? '🗑️ تم حذف الكوتش' : '🗑️ Coach supprimé', c.name);
+}
+
+function addMember() {
+  const name = document.getElementById('inpMemName').value.trim();
+  const days = Math.max(1, parseInt(document.getElementById('inpMemDays').value || '30', 10));
+  const total = Math.max(4, parseInt(document.getElementById('inpMemTotal').value || '20', 10));
+  if (!name) return showPush('⚠️', S.lang === 'ar' ? 'كتب اسم العضو أولاً' : 'Entrez le nom du membre');
+  S.members.unshift({ id: Date.now(), name, days, done: 0, total, reminded: false });
+  document.getElementById('inpMemName').value = '';
+  saveState(); renderAll();
+  showPush(S.lang === 'ar' ? '✅ عضو جديد مسجل' : '✅ Nouveau membre inscrit', `${name} • ${days}j / ${total} séances`);
+}
+
+function renewMember(id) {
+  const m = S.members.find(x => x.id === id);
+  if (!m) return;
+  m.days += 30; m.done = 0; m.reminded = false;
+  saveState(); renderAll();
+  showPush(S.lang === 'ar' ? '🔄 تم تجديد الاشتراك' : '🔄 Abonnement renouvelé', `${m.name} (+30 ${S.lang === 'ar' ? 'يوم' : 'jours'})`);
+}
+
+function deleteMember(id) {
+  const m = S.members.find(x => x.id === id);
+  S.members = S.members.filter(x => x.id !== id);
+  saveState(); renderAll();
+  if (m) showPush(S.lang === 'ar' ? '🗑️ تم حذف العضو' : '🗑️ Membre supprimé', m.name);
+}
+
+function remindOne(id) {
+  const m = S.members.find(x => x.id === id);
+  if (!m) return;
+  m.reminded = true;
+  saveState(); renderAll();
+  showPush(
+    S.lang === 'ar' ? '📩 تم إرسال التذكير' : '📩 Rappel envoyé',
+    S.lang === 'ar' ? `تم إرسال تنبيه التجديد لـ ${m.name} (باقي ${m.days} أيام).` : `Rappel envoyé à ${m.name} (J-${m.days}).`
+  );
+}
+
+function remindAll() {
+  let cnt = 0;
+  S.members.forEach(m => { if (m.days <= 7) { m.reminded = true; cnt++; } });
+  saveState(); renderAll();
+  showPush(
+    S.lang === 'ar' ? '🔔 تذكير تلقائي للجميع' : '🔔 Rappel groupé envoyé',
+    S.lang === 'ar' ? `تم إرسال تنبيه التجديد (-7 أيام) لـ ${cnt} أعضاء بنجاح!` : `${cnt} membres proches de l'expiration ont été notifiés !`
+  );
+}
+
+function triggerExpiryPush() {
+  const nm = getGymDisplayName();
+  showPush(
+    S.lang === 'ar' ? `🔔 ${nm} — تذكير الاشتراك` : `🔔 ${nm} — Rappel Abonnement`,
+    S.lang === 'ar' ? 'باقي ليك 5 أيام قبل نهاية اشتراكك الشهري! جدّد الآن بضغطة زر.' : 'Votre abonnement expire dans 5 jours ! Renouvelez en 1 clic.'
+  );
+}
+
+function renewClick() {
+  showPush(
+    S.lang === 'ar' ? '✅ طلب التجديد وصل للإدارة' : '✅ Demande envoyée',
+    S.lang === 'ar' ? 'تم إرسال طلب تجديد الاشتراك مباشرة إلى واتساب الإدارة!' : 'Votre demande de renouvellement a été envoyée sur WhatsApp au club !'
+  );
+}
+
+function addSession() {
+  if (S.sessionsDone < S.sessionsTotal) {
+    S.sessionsDone++; S.adminCheckins++;
+    const now = new Date();
+    document.getElementById('lastCheckTxt').textContent = (S.lang === 'ar' ? 'اليوم ' : 'Auj. ') + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    saveState(); renderAll();
+    showPush(
+      S.lang === 'ar' ? '✓ تم تسجيل دخولك لاصال' : '✓ Séance enregistrée',
+      S.lang === 'ar' ? `حصة رقم ${S.sessionsDone} من ${S.sessionsTotal} تم احتسابها بنجاح 💪` : `Séance ${S.sessionsDone}/${S.sessionsTotal} validée 💪`
+    );
+  } else {
+    showPush('🎉', S.lang === 'ar' ? 'كملتي كل الحصص! جدّد اشتراكك دابا.' : 'Toutes les séances sont complétées !');
+  }
+}
+
+function resetDemo() {
+  localStorage.removeItem(STORE_KEY);
+  S = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  renderAll();
+  showPush('↺', S.lang === 'ar' ? 'تمت إعادة ضبط النموذج للافتراضي' : 'Démo réinitialisée');
+}
+
+renderAll();
+</script>
+</body>
+</html>
